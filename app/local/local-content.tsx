@@ -147,7 +147,7 @@ export default function LocalContent({ release }: { release: AppRelease }) {
 					>
 						<span className="do-section-label inline-flex items-center gap-2 text-do-orange">
 							<Cpu className="h-3.5 w-3.5" />
-							WorkLive, the desktop app
+							WorkLive, the free desktop app
 						</span>
 
 						<h1 className="mt-5 text-4xl font-bold leading-[1.05] tracking-tight text-do-text md:text-5xl lg:text-6xl">
@@ -155,9 +155,10 @@ export default function LocalContent({ release }: { release: AppRelease }) {
 						</h1>
 
 						<p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-do-text-secondary md:text-xl">
-							WorkLive is construction.live&apos;s AI office running entirely on your
-							machine: a local backend, your own model providers, a sandbox and a
-							browser for the agents, and a meeting recorder that needs no calendar.
+							WorkLive is a free app that runs construction.live&apos;s AI office
+							entirely on your machine: a local backend, your own model providers, a
+							sandbox and a browser for the agents, and a meeting recorder that needs
+							no calendar.
 						</p>
 
 						<div className="mt-9">
@@ -414,8 +415,8 @@ export default function LocalContent({ release }: { release: AppRelease }) {
 							Put it on your computer and point it at real work.
 						</h2>
 						<p className="mt-5 text-lg leading-relaxed text-do-text-secondary">
-							No account, no call. If it turns out the whole office needs this, that
-							conversation is a different page.
+							It costs nothing and it asks for nothing. If it turns out the whole
+							office needs this, that conversation is a different page.
 						</p>
 						<div className="mt-9">
 							<DownloadButtons location="local_footer" release={release} />

@@ -28,8 +28,9 @@ import type { LucideIcon } from "lucide-react";
    the same reader.
 
    Capabilities listed here are the ones built into the app. Anything we
-   cannot see in the product does not get claimed on this page, and nothing
-   here states a price. */
+   cannot see in the product does not get claimed on this page. WorkLive is
+   free (owner, 12-12); it does not update itself yet, so nothing here says
+   it does. */
 
 /* ── Platforms ───────────────────────────────────────────────────────────
    Apple Silicon first. Windows is shown as a stated "coming soon" rather
@@ -45,9 +46,9 @@ export const PLATFORM = {
    Deliberately not a speed or size claim: we have not measured WorkLive on a
    range of machines, and a number we cannot stand behind is worse than none. */
 export const STATS = [
+	{ value: "Free", label: "No account, no trial, no card" },
 	{ value: "Local", label: "Backend, files and the agents' workspace on your computer" },
 	{ value: "Your models", label: "OpenRouter, any OpenAI-compatible service, or a local model" },
-	{ value: "No account", label: "Nothing to sign up for" },
 	{ value: "Apple Silicon", label: "Windows coming next" },
 ];
 
@@ -156,7 +157,7 @@ export const THE_LADDER: Rung[] = [
 		icon: Laptop,
 		name: "WorkLive",
 		scope: "One person, one computer",
-		headline: "The AI office, on your own computer.",
+		headline: "Free, on your own computer.",
 		detail:
 			"The backend, your files and the agents' workspace on your own machine, with the model providers you choose. Best for someone who wants the work done privately, and for anyone who wants to see whether this is real before involving IT.",
 		cta: null,
@@ -208,6 +209,11 @@ export const LOCAL_FAQ = [
 		question: "What is WorkLive?",
 		answer:
 			"construction.live's AI office running entirely on your own computer: a local backend, a sandbox and a browser for the agents, a meeting recorder, the Drawing Bench, documents and Office file previews, with the model providers you choose.",
+	},
+	{
+		question: "Is it actually free, or free for now?",
+		answer:
+			"Free. There is no seat, no trial clock and no card. It runs on your machine, so there is nothing for us to meter — which is also why we can leave it free rather than promising to. If you use a paid model provider, you pay that provider directly; a local model costs nothing.",
 	},
 	{
 		question: "What happened to the construction.live desktop app?",

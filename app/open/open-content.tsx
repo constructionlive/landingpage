@@ -684,7 +684,7 @@ export default function OpenContent({ releases }: { releases: ReleaseMap }) {
 							Two apps you can install this afternoon.
 						</h2>
 						<p className="mt-5 text-lg leading-relaxed text-do-text-secondary">
-							Signed and notarized, and neither one asks you to create an account.
+							Signed and notarized, free, no account.
 						</p>
 					</motion.div>
 

@@ -16,14 +16,14 @@ import { absoluteUrl } from "@/lib/site";
    local-content.tsx, the same split the homepage uses. */
 
 export const metadata: Metadata = {
-	title: "WorkLive: the AI office on your own computer | construction.live",
+	title: "WorkLive: the AI office on your own computer | Free Mac app | construction.live",
 	description:
-		"WorkLive is construction.live's AI office running entirely on your Mac: a local backend, your own model providers, a sandbox and a browser for the agents, and a meeting recorder that needs no calendar. Apple Silicon; Windows next.",
+		"WorkLive is a free Mac app that runs construction.live's AI office entirely on your machine: a local backend, your own model providers, a sandbox and a browser for the agents, and a meeting recorder that needs no calendar. Apple Silicon; Windows next.",
 	alternates: { canonical: absoluteUrl("/local") },
 	openGraph: {
 		title: "WorkLive: the AI office on your own computer",
 		description:
-			"construction.live's AI office running entirely on your own computer, with the model providers you choose. Drawing Bench takeoff, documents, meetings and agents, on your machine.",
+			"A free app that runs construction.live's AI office entirely on your own computer, with the model providers you choose. Drawing Bench takeoff, documents, meetings and agents, on your machine.",
 		url: absoluteUrl("/local"),
 		type: "website",
 	},

@@ -194,12 +194,12 @@ export const otherResourceLinks = [
 	{ label: "FAQs", href: "/faqs" },
 ];
 
-/* WorkLive, the desktop app: construction.live's AI office running on your
+/* WorkLive, the free desktop app: construction.live's AI office running on your
    own computer. The URL predates the name and stays, because emails and links
    point at it. A product surface rather than a resource, so it gets its own
    constant beside /hardware rather than living in the reading list. */
 export const localHref = "/local";
-/* The Open Construction project: every desktop app (Takeoff Beam, WorkLive,
+/* The Open Construction project: every free desktop app (Takeoff Beam, WorkLive,
    and the ones still being built) on one page with the downloads. /local
    stays as the long-form page for WorkLive itself. */
 export const openHref = "/open";

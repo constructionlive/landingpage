@@ -14,10 +14,10 @@ const staticRoutes: MetadataRoute.Sitemap = [
 	{ url: absoluteUrl("/"), changeFrequency: "weekly", priority: 1 },
 	{ url: absoluteUrl("/solutions"), changeFrequency: "weekly", priority: 0.9 },
 	{ url: absoluteUrl("/hardware"), changeFrequency: "monthly", priority: 0.9 },
-	/* WorkLive, the desktop app (the URL predates the name). High priority
+	/* WorkLive, the free desktop app (the URL predates the name). High priority
 	   because it is the lowest-friction way into the product. */
 	{ url: absoluteUrl("/local"), changeFrequency: "weekly", priority: 0.9 },
-	/* The Open Construction project: the desktop apps and their downloads,
+	/* The Open Construction project: the free desktop apps and their downloads,
 	   including Takeoff Beam for Windows and Mac and WorkLive for Mac. */
 	{ url: absoluteUrl("/open"), changeFrequency: "weekly", priority: 0.9 },
 	/* Halo, the agents-as-a-racing-team side project. */
