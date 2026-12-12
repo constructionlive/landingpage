@@ -42,7 +42,9 @@ export interface OpenApp {
 	platforms?: Platform[];
 	/** Shown under the buttons. */
 	note?: string;
-	screenshot?: { src: string; width: number; height: number; alt: string };
+	/** `framed`: the image carries its own window frame and shadow, so the
+	    card draws no border or shadow of its own around it. */
+	screenshot?: { src: string; width: number; height: number; alt: string; framed?: boolean };
 	/** Public source, if any. */
 	source?: string;
 	/** A longer page about this app. */
@@ -99,10 +101,15 @@ export const APPS: OpenApp[] = [
 		   carries a windows-x64 build. See getWorkLiveRelease in releases.ts. */
 		platforms: ["mac", "windows"],
 		note: "Apple Silicon. Signed and notarized. Not open source.",
-		/* TODO(worklive-screenshot): add a WorkLive screenshot here. The old
-		   card showed the web platform's estimation workspace, which is not
-		   what WorkLive looks like, so the card runs without an image until the
-		   real one arrives. */
+		/* A real WorkLive window with made-up demo content (the project, bids
+		   and meetings are fictional). Same image as the /local hero. */
+		screenshot: {
+			src: "/images/open/worklive-agent-workspace.webp",
+			width: 1600,
+			height: 1064,
+			alt: "WorkLive on a Mac: the AI agent compares three drywall bids in a table and lists the gaps to close, with recent chats on the left and a meeting recording at the top of the window",
+			framed: true,
+		},
 		learnMore: { label: "Read more about WorkLive", href: "/local" },
 	},
 	{

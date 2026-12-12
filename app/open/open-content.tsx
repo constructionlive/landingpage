@@ -399,7 +399,11 @@ function AvailableApp({
 								width={app.screenshot.width}
 								height={app.screenshot.height}
 								sizes="(max-width: 1024px) 100vw, 560px"
-								className="w-full rounded-xl border border-do-border shadow-2xl"
+								className={
+									app.screenshot.framed
+										? "w-full"
+										: "w-full rounded-xl border border-do-border shadow-2xl"
+								}
 							/>
 						</div>
 					</div>

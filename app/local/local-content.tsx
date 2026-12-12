@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { motion } from "framer-motion";
@@ -21,12 +22,17 @@ import { formatSize, releaseLine, WORKLIVE_LATEST, type AppRelease } from "../op
 
 /* Product-led, in the shape of a modern developer-tool landing page: the
    platform buttons above the fold, then what it does, why on your computer,
-   where it sits in the ladder, and the objections as an FAQ.
+   where it sits in the ladder, and the objections as an FAQ. */
 
-   TODO(worklive-screenshot): put a WorkLive screenshot in the hero, under the
-   buttons, as a next/image (it used to hold HERO_SHOT). The old image was the
-   web platform's estimation workspace, not WorkLive, so the hero runs without
-   one until the real screenshot arrives rather than showing the wrong app. */
+/* A real WorkLive window with made-up demo content (the project, bids and
+   meetings are fictional). The image carries its own macOS window frame and
+   shadow, so it gets no border or shadow here. Same image as the /open card. */
+const HERO_SHOT = {
+	src: "/images/open/worklive-agent-workspace.webp",
+	width: 1600,
+	height: 1064,
+	alt: "WorkLive on a Mac: the AI agent compares three drywall bids in a table and lists the gaps to close, with recent chats on the left and a meeting recording at the top of the window",
+};
 
 const SCROLL_MT = "scroll-mt-28";
 
@@ -170,7 +176,24 @@ export default function LocalContent({ release }: { release: AppRelease }) {
 						)}
 					</motion.div>
 
-					{/* TODO(worklive-screenshot): the WorkLive screenshot goes here. */}
+					{/* The product, not an illustration. */}
+					<motion.div
+						className="relative mx-auto mt-12 max-w-5xl"
+						initial={{ opacity: 0, y: 30 }}
+						animate={{ opacity: 1, y: 0 }}
+						transition={{ duration: 0.7, delay: 0.15 }}
+					>
+						<div className="pointer-events-none absolute -inset-6 rounded-[2.5rem] bg-do-orange/[0.08] blur-[70px]" />
+						<Image
+							src={HERO_SHOT.src}
+							alt={HERO_SHOT.alt}
+							width={HERO_SHOT.width}
+							height={HERO_SHOT.height}
+							sizes="(max-width: 1024px) 100vw, 1024px"
+							priority
+							className="relative w-full"
+						/>
+					</motion.div>
 
 					<motion.dl
 						className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-do-border bg-do-border lg:grid-cols-4"
