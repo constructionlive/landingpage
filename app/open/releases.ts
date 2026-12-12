@@ -1,17 +1,16 @@
-/* Release manifests for the apps listed on /open.
+/* Release manifests for the apps with an installer on /open and /local.
 
-   Two apps, two manifests, because they are built by two different toolchains:
-   the construction.live desktop app is an Electron build whose electron-builder
-   writes latest-mac.yml, and Takeoff Beam is a Rust app whose publish script
-   writes takeoff-desk/latest.json. Both live on the same public R2 bucket and
-   both are fetched with a revalidate window, so a new installer shows up on
-   the page without a site deploy. The parsing for the first one already lives
-   in app/local/release.ts and is reused rather than copied. */
-
-import { getRelease as getDesktopRelease, FALLBACK_DOWNLOAD_URL } from "../local/release";
+   Takeoff Beam and WorkLive publish the same way: a publish script uploads
+   the installers to the public R2 bucket and writes `<app>/latest.json`
+   beside them. Both are fetched with a revalidate window, so a new installer
+   shows up on the page without a site deploy. */
 
 const R2_BASE = "https://pub-061018a047d54079b309fb16a26a1ce0.r2.dev/";
-const TAKEOFF_MANIFEST_URL = `${R2_BASE}takeoff-desk/latest.json`;
+
+/* Ten minutes: long enough that the page is not hammering R2, short enough
+   that a release is visible on the site the same morning. Matches the
+   `revalidate` export on both pages. */
+const REVALIDATE_SECONDS = 600;
 
 /* The buttons point at the stable `latest/` paths, which the publish script
    overwrites on every release, rather than the versioned paths the manifest
@@ -24,6 +23,14 @@ export const TAKEOFF_LATEST = {
 	windows: `${R2_BASE}takeoff-desk/latest/Takeoff-Desk-x64-setup.exe`,
 	film: `${R2_BASE}takeoff-desk/latest/Takeoff-Desk-launch.mp4`,
 };
+
+export const WORKLIVE_LATEST = {
+	mac: `${R2_BASE}worklive/latest/WorkLive-arm64.dmg`,
+	windows: `${R2_BASE}worklive/latest/WorkLive-x64-setup.exe`,
+};
+
+const TAKEOFF_MANIFEST_URL = `${R2_BASE}takeoff-desk/latest.json`;
+const WORKLIVE_MANIFEST_URL = `${R2_BASE}worklive/latest.json`;
 
 export const TAKEOFF_GITHUB_URL = "https://github.com/constructionlive/takeoffbeam";
 
@@ -38,66 +45,116 @@ export interface AppRelease {
 	/** ISO date, or null. */
 	releaseDate: string | null;
 	mac: Build | null;
+	/** Null when there is no Windows build to offer: the page says "coming soon". */
 	windows: Build | null;
 }
 
-/* The takeoff manifest carries URLs but not sizes, so the size comes from a
-   HEAD on the file. It is the one number a cautious buyer reads before
-   clicking, and "47 MB" against the other app's "600 MB" is part of the pitch.
-   A failed HEAD just drops the size line. */
-async function headSize(url: string): Promise<number | null> {
+/* The manifest both publish scripts write. `windows-x64` is optional: WorkLive
+   ships for Mac first. */
+interface Manifest {
+	version?: string;
+	date?: string;
+	downloads?: Partial<Record<"macos-arm64" | "windows-x64", string>>;
+}
+
+/* Null on any failure. A 404 is expected for an app that has not published
+   its first build yet (WorkLive before its first upload), so it is not
+   logged: the build and every revalidation would otherwise print an error for
+   a state that is correct. Anything else, including no network during an
+   offline build, is logged once and still renders the page. */
+async function readManifest(url: string, app: string): Promise<Manifest | null> {
 	try {
-		const response = await fetch(url, { method: "HEAD", next: { revalidate: 600 } });
-		if (!response.ok) return null;
-		const length = response.headers.get("content-length");
-		return length ? Number(length) : null;
-	} catch {
+		const response = await fetch(url, { next: { revalidate: REVALIDATE_SECONDS } });
+		if (response.status === 404) return null;
+		if (!response.ok) throw new Error(`manifest ${response.status}`);
+		return (await response.json()) as Manifest;
+	} catch (error) {
+		console.error(`/open: could not read the ${app} manifest`, error);
 		return null;
 	}
 }
 
-async function getTakeoffRelease(): Promise<AppRelease> {
-	const [macSize, winSize] = await Promise.all([
-		headSize(TAKEOFF_LATEST.mac),
-		headSize(TAKEOFF_LATEST.windows),
-	]);
-	const builds = {
-		mac: { url: TAKEOFF_LATEST.mac, sizeBytes: macSize },
-		windows: { url: TAKEOFF_LATEST.windows, sizeBytes: winSize },
-	};
+/* The manifests carry URLs but not sizes, so the size comes from a HEAD on
+   the file. It is the one number a cautious buyer reads before clicking, and
+   nobody should start a download of unknown size on site LTE. `ok` is false
+   when the file is not there, which is how a Windows build that the manifest
+   lists but the bucket does not hold yet stays off the page. */
+async function head(url: string): Promise<{ ok: boolean; sizeBytes: number | null }> {
 	try {
-		const response = await fetch(TAKEOFF_MANIFEST_URL, { next: { revalidate: 600 } });
-		if (!response.ok) throw new Error(`manifest ${response.status}`);
-		const manifest = (await response.json()) as { version?: string; date?: string };
-		return {
-			version: manifest.version ?? null,
-			releaseDate: manifest.date ?? null,
-			...builds,
-		};
-	} catch (error) {
-		/* The buttons do not depend on the manifest, so this only costs the
-		   version line. */
-		console.error("/open: could not read the Takeoff Beam manifest", error);
-		return { version: null, releaseDate: null, ...builds };
+		const response = await fetch(url, { method: "HEAD", next: { revalidate: REVALIDATE_SECONDS } });
+		if (!response.ok) return { ok: false, sizeBytes: null };
+		const length = response.headers.get("content-length");
+		return { ok: true, sizeBytes: length ? Number(length) : null };
+	} catch {
+		return { ok: false, sizeBytes: null };
 	}
 }
 
-async function getAgentRelease(): Promise<AppRelease> {
-	const release = await getDesktopRelease();
+async function getTakeoffRelease(): Promise<AppRelease> {
+	const [manifest, mac, windows] = await Promise.all([
+		readManifest(TAKEOFF_MANIFEST_URL, "Takeoff Beam"),
+		head(TAKEOFF_LATEST.mac),
+		head(TAKEOFF_LATEST.windows),
+	]);
+	/* The buttons do not depend on the manifest, so a failed read only costs
+	   the version line. A failed HEAD only costs the size. */
 	return {
-		version: release?.version ?? null,
-		releaseDate: release?.releaseDate ?? null,
-		mac: { url: release?.downloadUrl ?? FALLBACK_DOWNLOAD_URL, sizeBytes: release?.sizeBytes ?? null },
-		/* Apple Silicon only today. See app/local/content.ts. */
-		windows: null,
+		version: manifest?.version ?? null,
+		releaseDate: manifest?.date ?? null,
+		mac: { url: TAKEOFF_LATEST.mac, sizeBytes: mac.sizeBytes },
+		windows: { url: TAKEOFF_LATEST.windows, sizeBytes: windows.sizeBytes },
 	};
 }
 
-export type ReleaseMap = Record<"agent" | "takeoff", AppRelease>;
-
-export async function getReleases(): Promise<ReleaseMap> {
-	const [agent, takeoff] = await Promise.all([getAgentRelease(), getTakeoffRelease()]);
-	return { agent, takeoff };
+/* WorkLive is Apple Silicon first; Windows follows. The Mac button always
+   renders and points at the stable link, even before the first upload, so the
+   page never loses its download. The Windows button appears only once the
+   manifest lists a `windows-x64` build AND the stable .exe answers a HEAD;
+   until then the page says "coming soon" rather than offering a dead link. */
+export async function getWorkLiveRelease(): Promise<AppRelease> {
+	const [manifest, mac] = await Promise.all([
+		readManifest(WORKLIVE_MANIFEST_URL, "WorkLive"),
+		head(WORKLIVE_LATEST.mac),
+	]);
+	const windows = manifest?.downloads?.["windows-x64"] ? await head(WORKLIVE_LATEST.windows) : null;
+	return {
+		version: manifest?.version ?? null,
+		releaseDate: manifest?.date ?? null,
+		mac: { url: WORKLIVE_LATEST.mac, sizeBytes: mac.sizeBytes },
+		windows: windows?.ok ? { url: WORKLIVE_LATEST.windows, sizeBytes: windows.sizeBytes } : null,
+	};
 }
 
-export { formatSize, formatReleaseDate } from "../local/release";
+export type ReleaseMap = Record<"worklive" | "takeoff", AppRelease>;
+
+export async function getReleases(): Promise<ReleaseMap> {
+	const [worklive, takeoff] = await Promise.all([getWorkLiveRelease(), getTakeoffRelease()]);
+	return { worklive, takeoff };
+}
+
+/** "47 MB", in the decimal megabytes every download page and OS reports. */
+export function formatSize(bytes: number | null): string | null {
+	if (!bytes) return null;
+	return `${Math.round(bytes / 1e6)} MB`;
+}
+
+/** Fixed locale so the server-rendered string can't drift by deploy region. */
+export function formatReleaseDate(iso: string | null): string | null {
+	if (!iso) return null;
+	const date = new Date(iso);
+	if (Number.isNaN(date.getTime())) return null;
+	return new Intl.DateTimeFormat("en-GB", {
+		day: "numeric",
+		month: "short",
+		year: "numeric",
+		timeZone: "UTC",
+	}).format(date);
+}
+
+/** "Version 0.0.24 · Released 6 Dec 2026", or null before the first release.
+    The size is on the download buttons, per platform. */
+export function releaseLine(release: AppRelease | undefined): string | null {
+	if (!release?.version) return null;
+	const released = formatReleaseDate(release.releaseDate);
+	return [`Version ${release.version}`, released && `Released ${released}`].filter(Boolean).join(" · ");
+}

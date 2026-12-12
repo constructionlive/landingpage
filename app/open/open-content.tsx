@@ -24,7 +24,7 @@ import { contactHref } from "@/components/home/nav-data";
 import { trackCta } from "@/lib/analytics";
 import DownloadPrompt, { type DownloadInfo } from "./DownloadPrompt";
 import { APPS, COMMUNITY, FILM, MANIFESTO, OPEN_FAQ, ROAD, STATS, type OpenApp } from "./content";
-import { formatReleaseDate, formatSize, type AppRelease, type ReleaseMap } from "./releases";
+import { formatSize, releaseLine, type AppRelease, type ReleaseMap } from "./releases";
 
 /* The Open Construction project.
 
@@ -190,9 +190,8 @@ function Film() {
 	);
 }
 
-/* One button per platform, size inline, because the gap between a 47 MB Rust
-   app and a 600 MB Electron one is part of the pitch, and nobody should start
-   a download of unknown size on site LTE. */
+/* One button per platform, size inline, because nobody should start a
+   download of unknown size on site LTE. */
 function DownloadButton({
 	platform,
 	href,
@@ -269,12 +268,6 @@ function ProgressRing({ value, size = 56 }: { value: number; size?: number }) {
 	);
 }
 
-function releaseLine(release: AppRelease | undefined) {
-	if (!release?.version) return null;
-	const released = formatReleaseDate(release.releaseDate);
-	return [`Version ${release.version}`, released && `Released ${released}`].filter(Boolean).join(" · ");
-}
-
 /* Full-width card for an app with an installer: the interface on one side,
    the pitch and the buttons on the other. Alternates sides down the page. */
 function AvailableApp({
@@ -296,7 +289,7 @@ function AvailableApp({
 			className={`relative overflow-hidden rounded-3xl border border-do-border bg-do-bg-card ${SCROLL_MT}`}
 			{...rise}
 		>
-			<div className="grid lg:grid-cols-2">
+			<div className={`grid ${app.screenshot ? "lg:grid-cols-2" : ""}`}>
 				<div className={`flex flex-col p-7 md:p-10 ${flip ? "lg:order-2" : ""}`}>
 					<div className="flex items-start gap-3">
 						<div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-do-orange/20 bg-do-orange/10">
@@ -348,6 +341,14 @@ function AvailableApp({
 								primary={false}
 								onStart={onStart}
 							/>
+						)}
+						{/* Stated, not a greyed-out button: a button that cannot deliver
+						    still gets clicked. */}
+						{app.platforms?.includes("windows") && release && !release.windows && (
+							<span className="inline-flex items-center gap-2 rounded-xl border border-dashed border-do-border px-4 py-3 text-sm text-do-text-muted">
+								<WindowsMark className="h-4 w-4" />
+								Windows: coming soon
+							</span>
 						)}
 					</div>
 
@@ -683,8 +684,7 @@ export default function OpenContent({ releases }: { releases: ReleaseMap }) {
 							Two apps you can install this afternoon.
 						</h2>
 						<p className="mt-5 text-lg leading-relaxed text-do-text-secondary">
-							Signed and notarized, free, no account. They update themselves, so this
-							is the last version number you have to read.
+							Signed and notarized, and neither one asks you to create an account.
 						</p>
 					</motion.div>
 

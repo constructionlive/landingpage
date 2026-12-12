@@ -1,53 +1,57 @@
 import {
-	WifiOff,
 	Lock,
-	Wallet,
-	MessagesSquare,
-	FileSearch,
+	KeyRound,
+	UserX,
+	Bot,
+	Terminal,
+	Globe,
 	Mic,
 	Ruler,
-	FolderTree,
-	BookOpen,
-	Blocks,
+	FileText,
+	Share2,
+	Palette,
 	Laptop,
 	Users,
 	Server,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
-/* Content model for /local — the free desktop app.
+/* Content model for /local — WorkLive, the desktop app.
 
-   The page argues the same thing /hardware argues (your project data never
-   reaches a model vendor) at the bottom rung of the ladder: one person, one
-   laptop, free. THE_LADDER below is what keeps the two pages from competing
-   for the same reader.
+   WorkLive is construction.live's AI office running entirely on your own
+   computer. It replaced the Electron "construction.live desktop app" this
+   page used to sell; the URL stays because emails and links point here.
 
-   Capabilities listed here are the ones visible in the app itself. Anything
-   we cannot see in the product does not get claimed on this page. */
+   The page argues the same thing /hardware argues (your project data stays
+   under your control) at the bottom rung of the ladder: one person, one
+   computer. THE_LADDER below is what keeps the two pages from competing for
+   the same reader.
+
+   Capabilities listed here are the ones built into the app. Anything we
+   cannot see in the product does not get claimed on this page, and nothing
+   here states a price. */
 
 /* ── Platforms ───────────────────────────────────────────────────────────
-   Apple Silicon only today. Windows is shown as a stated "coming soon" rather
-   than a button, so nobody clicks something that cannot deliver — and rather
-   than omitting it, because a PC-heavy office needs to know it is coming. */
+   Apple Silicon first. Windows is shown as a stated "coming soon" rather
+   than a button until the manifest carries a Windows build, so nobody clicks
+   something that cannot deliver — and rather than omitting it, because a
+   PC-heavy office needs to know it is coming. */
 export const PLATFORM = {
-	requirement: "Apple Silicon · macOS 12 or newer",
-	note: "M1 or newer. No Intel, Windows or Linux build yet.",
+	requirement: "Mac with Apple Silicon",
+	note: "Apple Silicon only today. Windows is coming next; there is no Intel Mac or Linux build.",
 };
 
-/* ── Headline numbers ─────────────────────────────────────────────────────
-   Deliberately not a speed claim. We have not benchmarked the desktop build
-   on a range of laptops, and a number we cannot stand behind on a customer's
-   five-year-old ThinkPad is worse than no number. */
+/* ── Headline facts ───────────────────────────────────────────────────────
+   Deliberately not a speed or size claim: we have not measured WorkLive on a
+   range of machines, and a number we cannot stand behind is worse than none. */
 export const STATS = [
-	{ value: "Free", label: "No seat, no trial, no card" },
-	{ value: "0", label: "Bytes sent to a model vendor" },
-	{ value: "Offline", label: "Works with the site Wi-Fi down" },
-	{ value: "Apple\u00a0Silicon", label: "macOS 12 or newer, M1 and up" },
+	{ value: "Local", label: "Backend, files and the agents' workspace on your computer" },
+	{ value: "Your models", label: "OpenRouter, any OpenAI-compatible service, or a local model" },
+	{ value: "No account", label: "Nothing to sign up for" },
+	{ value: "Apple Silicon", label: "Windows coming next" },
 ];
 
-/* ── What is in it ────────────────────────────────────────────────────────
-   Every item here is visible in the app: the sidebar, the composer and the
-   model picker. */
+/* ── What is in it ──────────────────────────────────────────────────────── */
 export interface Capability {
 	icon: LucideIcon;
 	title: string;
@@ -56,75 +60,87 @@ export interface Capability {
 
 export const CAPABILITIES: Capability[] = [
 	{
-		icon: MessagesSquare,
-		title: "Ask it about the job",
+		icon: Bot,
+		title: "The AI office, on your machine",
 		detail:
-			"A chat that answers from your project rather than from the internet. Runs against the model on your own disk, so the question and the answer both stay on the machine.",
+			"The agents, the chat and the drive from construction.live, on a backend that runs on your own computer. Your data sits in a folder on your disk, not in our cloud.",
 	},
 	{
-		icon: FileSearch,
-		title: "Hand it your documents",
+		icon: KeyRound,
+		title: "Your own model providers",
 		detail:
-			"Attach drawings, contracts, specs and correspondence and have the agent read them. The files are parsed locally — nothing is uploaded to be understood.",
+			"Add OpenRouter, OpenAI or any OpenAI-compatible service with your own key, or a local model through Ollama or LM Studio. Keys are kept in the macOS keychain.",
 	},
 	{
-		icon: Ruler,
-		title: "An estimation bench",
+		icon: Terminal,
+		title: "A sandbox on your computer",
 		detail:
-			"A dedicated workspace for estimating work rather than a general chat window with a drawing pasted into it. Estimates live as their own records.",
+			"The agents run code in a workspace folder on your machine instead of a cloud sandbox, so the files they make are files you can open.",
+	},
+	{
+		icon: Globe,
+		title: "A browser the agents can use",
+		detail:
+			"A real browser on your computer for the agents, so they can look something up or work through a website as part of the job.",
 	},
 	{
 		icon: Mic,
-		title: "Talk instead of typing",
+		title: "A meeting recorder, no calendar needed",
 		detail:
-			"Voice input on the composer, for the notes nobody is going to sit and type up after a day on site.",
+			"Press Record and it captures your microphone and the computer's audio. No bot joins the call, and no calendar has to be connected first.",
 	},
 	{
-		icon: FolderTree,
-		title: "Drive and chat history",
+		icon: Ruler,
+		title: "Drawing Bench takeoff",
 		detail:
-			"Your files and every previous run in one place, so a question you asked last month is still there when the same problem comes back.",
+			"Open a drawing set in the Drawing Bench and do the takeoff with the agent working the sheet alongside you.",
 	},
 	{
-		icon: BookOpen,
-		title: "A project wiki",
+		icon: FileText,
+		title: "Documents and Office files",
 		detail:
-			"What the work taught you, kept as knowledge you can search — not scattered across chats that reset every time you close them.",
+			"Your documents in the drive, with Word and Excel files previewed in the app and opened in Word or Excel when you need to edit them.",
 	},
 	{
-		icon: Blocks,
-		title: "Apps",
+		icon: Share2,
+		title: "Share links through Tailscale",
 		detail:
-			"The same extensibility the platform has: focused tools for the workflows that make your company different.",
+			"Share a file with a public link served from your own computer through your own Tailscale. The file does not pass through construction.live.",
+	},
+	{
+		icon: Palette,
+		title: "Brand Studio",
+		detail:
+			"Make the app your own: your theme, your logo and your app name, set up with the Brand Studio agent or by hand.",
 	},
 ];
 
-/* ── Why local ────────────────────────────────────────────────────────────── */
+/* ── Why on your computer ───────────────────────────────────────────────── */
 export const WHY_LOCAL: Capability[] = [
 	{
 		icon: Lock,
-		title: "Nothing leaves the laptop",
+		title: "Your data stays on your disk",
 		detail:
-			"Sealed bids, claims headed for litigation, drawings under an NDA. The model reads them on your disk, because there is no model vendor in the path to send them to.",
+			"The database, the files and the agents' workspace live on your computer. A prompt goes only to the model provider you added, and with a local model it never leaves the machine at all.",
 	},
 	{
-		icon: WifiOff,
-		title: "It works where the signal does not",
+		icon: KeyRound,
+		title: "Your models, your terms",
 		detail:
-			"A basement, a lift shaft, a rural site, a plane. The weights are already on the machine, so losing connectivity costs you nothing.",
+			"You bring the keys, so you choose the provider, the model and the bill. Switch to a better model the day it comes out, or run one on your own hardware.",
 	},
 	{
-		icon: Wallet,
-		title: "No meter running",
+		icon: UserX,
+		title: "No vendor in the middle",
 		detail:
-			"No tokens, no per-seat licence, no usage tier to think about before asking a second question. Use it as hard as the machine will take.",
+			"No account to create, no bot in your meetings, and share links that run through your own Tailscale rather than through us.",
 	},
 ];
 
 /* ── The ladder ───────────────────────────────────────────────────────────
    Three rungs of the same argument. This is the section that stops /local and
-   /hardware selling against each other: they are the same product with the
-   weights in a different room, and the reader picks the room. */
+   /hardware selling against each other: they are the same idea in a
+   different room, and the reader picks the room. */
 export interface Rung {
 	icon: LucideIcon;
 	name: string;
@@ -138,11 +154,11 @@ export interface Rung {
 export const THE_LADDER: Rung[] = [
 	{
 		icon: Laptop,
-		name: "Desktop",
-		scope: "One person, one machine",
-		headline: "Free, on your laptop.",
+		name: "WorkLive",
+		scope: "One person, one computer",
+		headline: "The AI office, on your own computer.",
 		detail:
-			"A local model on your own disk. Best for an estimator or a PM who wants the work done privately, and for anyone who wants to see whether this is real before involving IT.",
+			"The backend, your files and the agents' workspace on your own machine, with the model providers you choose. Best for someone who wants the work done privately, and for anyone who wants to see whether this is real before involving IT.",
 		cta: null,
 		current: true,
 	},
@@ -167,9 +183,8 @@ export const THE_LADDER: Rung[] = [
 ];
 
 /* ── Installing it ───────────────────────────────────────────────────────
-   Three steps and one warning. The warning matters more than the steps: the
-   .dmg is only the shell, and someone who launches it on site LTE and watches
-   a multi-gigabyte model crawl in will decide the app is broken. */
+   Three steps. The third matters most: WorkLive has no model of its own, and
+   someone who skips it will ask an agent a question and get an error back. */
 export const INSTALL_STEPS = [
 	{
 		title: "Open the .dmg",
@@ -181,62 +196,67 @@ export const INSTALL_STEPS = [
 		detail: "The usual drag across. Then eject the disk image.",
 	},
 	{
-		title: "Launch it on a good connection",
+		title: "Add a model provider",
 		detail:
-			"First launch downloads the AI model itself — several gigabytes. Do that once on office Wi-Fi rather than on site, and everything after it runs locally.",
+			"Open Settings › AI Models and add OpenRouter, an OpenAI-compatible service or a local model in Ollama or LM Studio. Until you do, the agents have no model to call.",
 	},
 ];
 
 /* ── FAQ ────────────────────────────────────────────────────────────────── */
 export const LOCAL_FAQ = [
 	{
-		question: "Is it actually free, or free for now?",
+		question: "What is WorkLive?",
 		answer:
-			"Free. There is no seat, no trial clock and no card. It runs on your machine using your electricity, so there is nothing for us to meter — which is also why we can leave it free rather than promising to.",
+			"construction.live's AI office running entirely on your own computer: a local backend, a sandbox and a browser for the agents, a meeting recorder, the Drawing Bench, documents and Office file previews, with the model providers you choose.",
 	},
 	{
-		question: "Does anything at all leave my computer?",
+		question: "What happened to the construction.live desktop app?",
 		answer:
-			"The model runs on your disk, so your prompts, your drawings and the answers are not sent to a model vendor. If you choose to point it at a cloud model instead, that is a deliberate switch in the model picker and it tells you which one you are on.",
+			"WorkLive replaces it. It is a new app rather than an update to the old one, so download WorkLive from this page.",
 	},
 	{
-		question: "Which model does it use?",
+		question: "Does anything leave my computer?",
 		answer:
-			"It ships with Qwen3.8-4B quantised to Q4_K_M — small enough for a normal laptop, and the same family as the Qwen3.8-27B our hardware runs. You can point it at other local models, so a better open release is a file you download, not a contract change.",
+			"Your database, your files and the agents' workspace stay on your disk. Prompts go to the model provider you added and nowhere else; with a local model in Ollama or LM Studio they stay on the machine too. A share link is public on purpose, served from your computer through your own Tailscale.",
+	},
+	{
+		question: "Which models can I use?",
+		answer:
+			"Any you have access to: OpenRouter, OpenAI or another OpenAI-compatible service with your own key, or a local model through Ollama or LM Studio. The keys are kept in the macOS keychain, not in the app's database.",
+	},
+	{
+		question: "Do I need an account?",
+		answer:
+			"No. WorkLive sets itself up on first launch and signs you in on its own. There is no construction.live account to create.",
 	},
 	{
 		question: "What kind of machine do I need?",
 		answer:
-			"A Mac with Apple Silicon — M1 or newer — running macOS 12 or later. The model is a quantised 4B, chosen to run on the laptop an estimator already has rather than on a workstation.",
-	},
-	{
-		question: "How is this different from the full platform?",
-		answer:
-			"Scope, not quality. The desktop app is one person on one machine. The platform is the shared project record that the field app, your email and your approvals all write into — which by definition cannot live on a single laptop.",
-	},
-	{
-		question: "How do updates work?",
-		answer:
-			"They install themselves. The app updates in place, so the version you download today is the last one you have to think about.",
-	},
-	{
-		question: "Do I need the hardware box as well?",
-		answer:
-			"Only if you want the whole office on private AI rather than one person. The box is this same argument at office scale, with much larger models and an air-gapped option. Most companies start here and never need one.",
+			"A Mac with Apple Silicon. There is no Intel Mac or Linux build.",
 	},
 	{
 		question: "Is there a Windows version?",
 		answer:
-			"Not yet. Today the app is Apple Silicon only — M1 or newer, macOS 12 and up. There is no Intel Mac, Windows or Linux build. If your office is on PCs, tell us and we will let you know when there is something to install.",
+			"It is coming next. When the Windows build is published, its download button appears on this page. If your office is on PCs, tell us and we will let you know.",
+	},
+	{
+		question: "How is this different from the full platform?",
+		answer:
+			"Scope, not quality. WorkLive is one person's AI office on one computer. The platform is the shared project record that the field app, your email and your approvals all write into — which by definition cannot live on a single machine.",
+	},
+	{
+		question: "Do I need the hardware box as well?",
+		answer:
+			"Only if you want the whole office on private AI rather than one person. The box is the same argument at office scale, with much larger models and an air-gapped option. Most companies start here and never need one.",
+	},
+	{
+		question: "Is WorkLive open source?",
+		answer:
+			"No. Takeoff Beam, our takeoff app, is open source under Apache 2.0. WorkLive is not.",
 	},
 	{
 		question: "Will macOS complain when I open it?",
 		answer:
 			"No. The app is signed and notarized by Neuratwin Inc., the company behind construction.live, so it opens the normal way. No right-click-to-open, no Gatekeeper override.",
-	},
-	{
-		question: "Why is the download so large, and why does it download more on first launch?",
-		answer:
-			"The installer is around 600 MB because it carries the whole workspace, not a web wrapper. The first time you open it, it fetches the AI model itself — several more gigabytes. Do that once on a decent connection and everything after it runs locally.",
 	},
 ];

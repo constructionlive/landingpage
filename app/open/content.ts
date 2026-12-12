@@ -27,7 +27,7 @@ export interface OpenApp {
 	/** Also the anchor id on the page. */
 	slug: string;
 	/** Key into the release map, for apps with an installer. */
-	releaseKey?: "agent" | "takeoff";
+	releaseKey?: "worklive" | "takeoff";
 	icon: LucideIcon;
 	name: string;
 	/** What it stands in for. */
@@ -79,30 +79,31 @@ export const APPS: OpenApp[] = [
 		source: "https://github.com/constructionlive/takeoffbeam",
 	},
 	{
-		slug: "agent",
-		releaseKey: "agent",
+		slug: "worklive",
+		releaseKey: "worklive",
 		icon: Bot,
-		name: "construction.live Desktop",
+		name: "WorkLive",
 		replaces: "ChatGPT, Copilot and a shared drive",
-		tagline: "The full agentic workspace, with the model on your own disk.",
+		tagline: "construction.live's AI office, running entirely on your own computer.",
 		detail:
-			"A chat that answers from your project rather than from the internet, a drive, an estimation bench, voice input and a project wiki. The model ships with the app, so a question about a sealed bid never leaves the laptop.",
+			"The agents, the drive and your documents on a backend that runs on your machine, with the model providers you choose: OpenRouter or another OpenAI-compatible service on your own key, or a local model.",
 		bullets: [
-			"Attach drawings, contracts, specs and correspondence. They are parsed on the machine.",
-			"An estimation bench and a project wiki, so the work compounds instead of resetting per chat.",
-			"Ships with Qwen3.8-4B quantised for a normal laptop. Point it at any other local model.",
-			"Switch to a cloud model on purpose, in the picker, and it tells you which one you are on.",
+			"A sandbox and a browser on your computer for the agents to work in.",
+			"A meeting recorder that needs no calendar and sends no bot into the call.",
+			"Drawing Bench takeoff, documents, and Word and Excel files previewed in the app.",
+			"Public share links served from your own computer, through Tailscale.",
+			"Brand Studio makes it yours: theme, logo and app name.",
 		],
 		status: "available",
-		platforms: ["mac"],
-		note: "Apple Silicon, macOS 12 or newer. Windows is being built.",
-		screenshot: {
-			src: "/images/resources/why-drawings-estimation-workspace.webp",
-			width: 1680,
-			height: 1009,
-			alt: "The construction.live desktop app with a drawing open in the estimation workspace",
-		},
-		learnMore: { label: "Read more about the desktop app", href: "/local" },
+		/* Windows is listed so the card says "coming soon" until the manifest
+		   carries a windows-x64 build. See getWorkLiveRelease in releases.ts. */
+		platforms: ["mac", "windows"],
+		note: "Apple Silicon. Signed and notarized. Not open source.",
+		/* TODO(worklive-screenshot): add a WorkLive screenshot here. The old
+		   card showed the web platform's estimation workspace, which is not
+		   what WorkLive looks like, so the card runs without an image until the
+		   real one arrives. */
+		learnMore: { label: "Read more about WorkLive", href: "/local" },
 	},
 	{
 		slug: "drawing-checker",
@@ -238,7 +239,7 @@ export const ROAD = {
 	label: "Where this is going",
 	headline: "The whole construction office, one app at a time.",
 	detail:
-		"Takeoff shipped first because an estimator opens a drawing before anyone else touches a job. The full agentic workspace came with it. The next four follow the paperwork downstream: check the set, read the contract, build the schedule, write the documents.",
+		"Takeoff shipped first because an estimator opens a drawing before anyone else touches a job. WorkLive, the whole AI office on your own computer, sits beside it. The next four follow the paperwork downstream: check the set, read the contract, build the schedule, write the documents.",
 };
 
 /* ── FAQ ────────────────────────────────────────────────────────────────── */
@@ -275,12 +276,12 @@ export const OPEN_FAQ = [
 	{
 		question: "Does anything leave my machine?",
 		answer:
-			"Not unless you ask it to. The apps run offline, the local model runs on your disk, and your files stay where you put them. Signing in to construction.live to use cloud models is a deliberate switch, and the app says which model you are on.",
+			"Not unless you ask it to. The apps run on your machine and your files stay where you put them. Takeoff Beam's local model runs on your disk, and signing in to construction.live to use cloud models is a deliberate switch. WorkLive sends a prompt only to the model provider you added yourself, and with a local model that stays on the machine too.",
 	},
 	{
 		question: "Is the code public?",
 		answer:
-			"Takeoff Beam is, under Apache 2.0, at github.com/constructionlive/takeoffbeam. The desktop workspace is not open source today. The apps still being built will be published as they reach a state worth reading.",
+			"Takeoff Beam is, under Apache 2.0, at github.com/constructionlive/takeoffbeam. WorkLive is not open source. The apps still being built will be published as they reach a state worth reading.",
 	},
 	{
 		question: "What does the progress percentage mean?",
@@ -290,11 +291,11 @@ export const OPEN_FAQ = [
 	{
 		question: "Can I use these with the full platform?",
 		answer:
-			"Yes. Takeoff Beam writes the same takeoff file the platform reads, and the desktop workspace is the platform running against a local model. Start on one laptop, and if the whole office needs the shared record, nothing has to be redone.",
+			"Yes. Takeoff Beam writes the same takeoff file the platform reads, and WorkLive is the platform's AI office running on your own computer. Start on one laptop, and when the whole office needs a shared record, that is what the platform is for.",
 	},
 	{
 		question: "Which machines?",
 		answer:
-			"Mac with Apple Silicon (M1 or newer, macOS 12+), and Windows 10 or 11 on x64 for Takeoff Beam. The construction.live desktop workspace is Apple Silicon today; a Windows build is in progress.",
+			"Mac with Apple Silicon (M1 or newer, macOS 12+), and Windows 10 or 11 on x64 for Takeoff Beam. WorkLive is Apple Silicon today; Windows is coming next.",
 	},
 ];
