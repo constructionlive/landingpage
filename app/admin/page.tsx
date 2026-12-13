@@ -48,13 +48,14 @@ export default function AdminDashboardPage() {
   const dashboard = useQuery(api.earlyAccess.dashboard, isAdmin ? { limit: 200 } : "skip");
   const newsletter = useQuery(api.newsletter.dashboard, isAdmin ? { limit: 500 } : "skip");
   const trial = useQuery(api.trial.dashboard, isAdmin ? { limit: 200 } : "skip");
+  const network = useQuery(api.network.dashboard, isAdmin ? { limit: 200 } : "skip");
 
   return (
     <main className="mx-auto min-h-screen w-full max-w-6xl px-6 py-12 bg-do-bg">
       <div className="mb-8 flex items-start justify-between gap-4">
         <div>
           <h1 className="text-4xl font-bold text-do-text">Admin Dashboard</h1>
-          <p className="mt-2 text-sm text-do-text-secondary">Try now signups, the early access waitlist and the newsletter register.</p>
+          <p className="mt-2 text-sm text-do-text-secondary">Try now signups, Sovereign AI Network requests, the early access waitlist and the newsletter register.</p>
         </div>
         <Link className="rounded-md border border-do-border px-3 py-2 text-sm text-do-text hover:bg-do-bg-light/50 transition-colors" href="/">
           Back to site
@@ -218,6 +219,90 @@ export default function AdminDashboardPage() {
                         <td className="py-2 pr-4 text-do-text-secondary">{signup.workType ?? "—"}</td>
                         <td className="py-2 pr-4 text-do-text-secondary">{signup.teamSize ?? "—"}</td>
                         <td className="py-2 pr-4 text-do-text-secondary">{formatSignupDate(signup.createdAt)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </section>
+      ) : null}
+
+      {isAdmin && network ? (
+        <section className="mt-12">
+          <div>
+            <h2 className="text-2xl font-bold text-do-text">Sovereign AI Network Requests</h2>
+            <p className="mt-1 text-sm text-do-text-secondary">
+              Access requests sent from WorkLive via /network/request. Approving happens in the
+              MakeOS admin; this list shows whether each request reached it. Forwarded means
+              MakeOS has it. Failed means it never arrived: fix the cause, then run
+              network:requeueFailed from the Convex dashboard.
+            </p>
+          </div>
+
+          <div className="mt-4 grid gap-4 sm:grid-cols-4">
+            <div className="rounded-lg border border-do-border p-4 bg-do-bg-card">
+              <p className="text-xs uppercase tracking-wide text-do-text-secondary">Total Loaded</p>
+              <p className="mt-2 text-3xl font-semibold text-do-text">{network.stats.totalLoaded}</p>
+            </div>
+            <div className="rounded-lg border border-do-border p-4 bg-do-bg-card">
+              <p className="text-xs uppercase tracking-wide text-do-text-secondary">Not Forwarded</p>
+              <p className="mt-2 text-3xl font-semibold text-do-text">{network.stats.failed}</p>
+            </div>
+            <div className="rounded-lg border border-do-border p-4 bg-do-bg-card">
+              <p className="text-xs uppercase tracking-wide text-do-text-secondary">Last 24 Hours</p>
+              <p className="mt-2 text-3xl font-semibold text-do-text">{network.stats.last24Hours}</p>
+            </div>
+            <div className="rounded-lg border border-do-border p-4 bg-do-bg-card">
+              <p className="text-xs uppercase tracking-wide text-do-text-secondary">Last 7 Days</p>
+              <p className="mt-2 text-3xl font-semibold text-do-text">{network.stats.last7Days}</p>
+            </div>
+          </div>
+
+          <div className="mt-6 rounded-lg border border-do-border p-4 bg-do-bg-card">
+            <h3 className="text-lg font-semibold text-do-text">Requests</h3>
+            <p className="mt-1 text-xs text-do-text-secondary">Showing newest first.</p>
+            {network.requests.length === 0 ? (
+              <p className="mt-4 text-sm text-do-text-secondary">No requests yet.</p>
+            ) : (
+              <div className="mt-4 overflow-auto">
+                <table className="w-full min-w-[900px] border-collapse text-sm">
+                  <thead>
+                    <tr className="border-b border-do-border text-left text-xs uppercase tracking-wide text-do-text-secondary">
+                      <th className="py-2 pr-4">Name</th>
+                      <th className="py-2 pr-4">Email</th>
+                      <th className="py-2 pr-4">Organisation</th>
+                      <th className="py-2 pr-4">Will use it for</th>
+                      <th className="py-2 pr-4">MakeOS</th>
+                      <th className="py-2 pr-4">Requested</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {network.requests.map((request) => (
+                      <tr className="border-b border-do-border/60" key={request._id}>
+                        <td className="py-2 pr-4 text-do-text">{request.name}</td>
+                        <td className="py-2 pr-4 text-do-text-secondary">{request.email}</td>
+                        <td className="py-2 pr-4 text-do-text-secondary">{request.organisation ?? "—"}</td>
+                        <td className="py-2 pr-4 text-do-text-secondary">{request.use ?? "—"}</td>
+                        <td className="py-2 pr-4">
+                          <span
+                            title={request.forwardError ?? request.makeosRequestId ?? undefined}
+                            className={`rounded-full border px-2 py-0.5 text-xs ${
+                              request.forwardStatus === "forwarded"
+                                ? "border-do-orange/40 text-do-orange"
+                                : request.forwardStatus === "failed"
+                                  ? "border-red-500/40 text-red-500"
+                                  : "border-do-border text-do-text-muted"
+                            }`}
+                          >
+                            {request.forwardStatus}
+                            {request.forwardStatus !== "forwarded" && request.forwardAttempts > 0
+                              ? ` (${request.forwardAttempts} tries)`
+                              : ""}
+                          </span>
+                        </td>
+                        <td className="py-2 pr-4 text-do-text-secondary">{formatSignupDate(request.createdAt)}</td>
                       </tr>
                     ))}
                   </tbody>

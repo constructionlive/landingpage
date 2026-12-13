@@ -43,6 +43,11 @@ export const EVENTS = {
 	TRIAL_COMPLETED: "trial_completed",
 	TRIAL_FAILED: "trial_failed",
 
+	/* The Sovereign AI Network access form at /network/request, opened from
+	   WorkLive. The claim hash is never sent as a property. */
+	NETWORK_REQUESTED: "network_requested",
+	NETWORK_REQUEST_FAILED: "network_request_failed",
+
 	/* The newsletter register. Always carries a `location`, for the same reason
 	   CTA_CLICKED does: the form appears in the footer of every page and again
 	   on /newsletter, and one number covering both can't tell you whether the
