@@ -9,6 +9,7 @@ import {
 } from "./functions";
 import { internal } from "./_generated/api";
 import { consume, sweepExpired } from "./trial";
+import { buildForwardRequest, readForwardResponse } from "./networkForward";
 
 /* The Sovereign AI Network access form at /network/request.
 
@@ -30,11 +31,8 @@ import { consume, sweepExpired } from "./trial";
    convex/schema.ts, the validator in app/api/network/request/route.ts, the
    form in app/network/request/ and BOTH emails in convex/emails.ts. */
 
-const MAKEOS_DEFAULT_BASE = "https://cloud.dopeoffice.ai";
-const ACCESS_REQUESTS_PATH = "/api/v1/access-requests";
-/* The node the request is for. Only one exists; WorkLive's manifest uses the
-   same id. */
-const NODE_ID = "toronto-1";
+/* The request MakeOS expects (URL, headers, body, node id) lives in
+   convex/networkForward.ts. */
 
 const CLAIM_HASH_RE = /^[0-9a-f]{64}$/;
 
@@ -87,9 +85,11 @@ export const submitNetworkRequest = mutation({
     consentVersion: v.string(),
     claimHash: v.string(),
     ipHash: v.optional(v.string()),
-    /* Passed through to the forward, which is the only place it is allowed to
-       appear. Never written to the row. */
+    /* Passed through to the forward (as MakeOS's X-Network-Client-IP and
+       X-Network-Client-Country headers), which is the only place they are
+       allowed to appear. Never written to the row. */
     clientIp: v.optional(v.string()),
+    clientCountry: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const name = args.name.trim();
@@ -174,6 +174,7 @@ export const submitNetworkRequest = mutation({
     await ctx.scheduler.runAfter(0, internal.network.forwardToMakeos, {
       requestId,
       clientIp: args.clientIp,
+      clientCountry: args.clientCountry,
     });
 
     return { status: "created" as const };
@@ -195,6 +196,7 @@ export const forwardToMakeos = internalAction({
   args: {
     requestId: v.id("networkRequests"),
     clientIp: v.optional(v.string()),
+    clientCountry: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const row = await ctx.runQuery(internal.network.getForForward, {
@@ -216,20 +218,13 @@ export const forwardToMakeos = internalAction({
       return;
     }
 
-    const base = (process.env.MAKEOS_BASE_URL ?? MAKEOS_DEFAULT_BASE).replace(/\/+$/, "");
-    /* The claim hash, never a secret: this site never had one. */
-    const body = {
-      name: row.name,
-      email: row.email,
-      organisation: row.organisation ?? null,
-      use: row.use ?? null,
-      consent: { version: row.consentVersion, accepted: true },
-      claim_hash: row.claimHash,
-      client: { app: "WorkLive" },
-      node: NODE_ID,
-      source: "website",
-      client_ip: args.clientIp ?? null,
-    };
+    const request = buildForwardRequest({
+      row,
+      token,
+      base: process.env.MAKEOS_BASE_URL,
+      clientIp: args.clientIp,
+      clientCountry: args.clientCountry,
+    });
 
     let outcome: "forwarded" | "failed" = "failed";
     let error: string | undefined;
@@ -239,35 +234,14 @@ export const forwardToMakeos = internalAction({
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), FORWARD_TIMEOUT_MS);
     try {
-      const response = await fetch(`${base}${ACCESS_REQUESTS_PATH}`, {
+      const response = await fetch(request.url, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-Network-Form-Token": token,
-        },
-        body: JSON.stringify(body),
+        headers: request.headers,
+        body: JSON.stringify(request.body),
         signal: controller.signal,
       });
       const text = await response.text().catch(() => "");
-
-      if (response.ok) {
-        outcome = "forwarded";
-        try {
-          const parsed = JSON.parse(text) as { id?: unknown };
-          if (typeof parsed.id === "string") makeosRequestId = parsed.id.slice(0, 64);
-        } catch {
-          /* A 2xx without the id is still accepted; the admin shows it blank. */
-        }
-      } else if (response.status === 409) {
-        /* MakeOS already holds this claim hash: an earlier try landed and its
-           answer was lost. That is the outcome we wanted. */
-        outcome = "forwarded";
-      } else {
-        error = `HTTP ${response.status}: ${text.slice(0, 300)}`;
-        /* Rate limits, timeouts and server errors pass; any other 4xx is a
-           request MakeOS will refuse every time, so retrying only adds noise. */
-        retry = response.status === 408 || response.status === 429 || response.status >= 500;
-      }
+      ({ outcome, retry, makeosRequestId, error } = readForwardResponse(response.status, text));
     } catch (caught) {
       error = caught instanceof Error ? `${caught.name}: ${caught.message}` : String(caught);
       retry = true;
@@ -289,6 +263,7 @@ export const forwardToMakeos = internalAction({
       makeosRequestId,
       retry,
       clientIp: args.clientIp,
+      clientCountry: args.clientCountry,
     });
   },
 });
@@ -300,8 +275,9 @@ export const recordForward = internalMutation({
     error: v.optional(v.string()),
     makeosRequestId: v.optional(v.string()),
     retry: v.boolean(),
-    /* Only so a retry can carry it on; not stored. */
+    /* Only so a retry can carry them on; not stored. */
     clientIp: v.optional(v.string()),
+    clientCountry: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const row = await ctx.db.get(args.requestId);
@@ -336,7 +312,7 @@ export const recordForward = internalMutation({
       await ctx.scheduler.runAfter(
         RETRY_DELAYS_MS[attempts - 1] ?? RETRY_DELAYS_MS[RETRY_DELAYS_MS.length - 1],
         internal.network.forwardToMakeos,
-        { requestId: args.requestId, clientIp: args.clientIp },
+        { requestId: args.requestId, clientIp: args.clientIp, clientCountry: args.clientCountry },
       );
     }
   },
@@ -344,8 +320,9 @@ export const recordForward = internalMutation({
 
 /* For after a fix: a token set late, a MakeOS outage that outlasted the
    retries. Run from the Convex dashboard or `npx convex run
-   network:requeueFailed`. The client IP was never stored, so these go without
-   it; MakeOS still has the email limits. */
+   network:requeueFailed`. The client IP and country were never stored, so
+   these go without them; MakeOS then counts them under one shared
+   "website-unknown" address (3 an hour), so requeue in small batches. */
 export const requeueFailed = internalMutation({
   args: {},
   handler: async (ctx) => {

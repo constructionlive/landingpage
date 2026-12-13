@@ -3,6 +3,7 @@ import { ConvexHttpClient } from "convex/browser";
 import { api } from "@/convex/_generated/api";
 import { isDisposableEmail, isPlausibleEmail } from "@/lib/disposableEmail";
 import { clientIp, hashIp } from "@/lib/trialToken";
+import { GEO_HEADERS } from "@/lib/consent";
 import { CONSENT_VERSION, parseClaimHash } from "@/app/network/request/content";
 
 /* The Sovereign AI Network access form at /network/request.
@@ -18,8 +19,10 @@ import { CONSENT_VERSION, parseClaimHash } from "@/app/network/request/content";
    The first two answer with the same success shape as a real submission; see
    the note in the /try route for why.
 
-   The client IP goes to the mutation for the MakeOS forward, which rate-limits
-   on it too. Only its salted hash is stored. The Convex React provider is
+   The client IP (and the country Vercel or Cloudflare reports) go to the
+   mutation for the MakeOS forward, which sends them as the
+   X-Network-Client-IP / X-Network-Client-Country headers; MakeOS rate-limits
+   on the address too. Only its salted hash is stored here. The Convex React provider is
    disabled app-wide, so this posts to Convex server-side over HTTP — the same
    shape as app/api/contact/route.ts. */
 
@@ -30,6 +33,14 @@ function asString(value: unknown, max = 500) {
 const MIN_FILL_MS = 2000;
 
 const ACCEPTED = { status: "created" as const };
+
+function clientCountry(request: Request) {
+	for (const name of GEO_HEADERS) {
+		const value = request.headers.get(name)?.trim().toUpperCase();
+		if (value && /^[A-Z]{2}$/.test(value)) return value;
+	}
+	return undefined;
+}
 
 export async function POST(request: Request) {
 	const convexUrl = process.env.CONVEX_URL ?? process.env.NEXT_PUBLIC_CONVEX_URL;
@@ -96,6 +107,7 @@ export async function POST(request: Request) {
 			claimHash,
 			ipHash: ip ? hashIp(ip) : undefined,
 			clientIp: ip ?? undefined,
+			clientCountry: clientCountry(request),
 		});
 
 		if (result.status === "rate_limited") {

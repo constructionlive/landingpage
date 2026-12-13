@@ -19,6 +19,7 @@ import type * as functions from "../functions.js";
 import type * as http from "../http.js";
 import type * as landingPages from "../landingPages.js";
 import type * as network from "../network.js";
+import type * as networkForward from "../networkForward.js";
 import type * as newsletter from "../newsletter.js";
 import type * as posts from "../posts.js";
 import type * as quotes from "../quotes.js";
@@ -43,6 +44,7 @@ declare const fullApi: ApiFromModules<{
   http: typeof http;
   landingPages: typeof landingPages;
   network: typeof network;
+  networkForward: typeof networkForward;
   newsletter: typeof newsletter;
   posts: typeof posts;
   quotes: typeof quotes;
