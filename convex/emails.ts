@@ -559,6 +559,113 @@ export const sendDataDeletionRequestEmails = internalAction({
   },
 });
 
+/* ── Sovereign AI Network access requests ──────────────────────────────── */
+
+function networkRequestReplyHtml(args: { firstName: string; rows: [string, string][] }) {
+  return brandedReplyHtml({
+    documentTitle: "We got your Sovereign AI Network request",
+    preheader:
+      "Your request is in. Each one is reviewed by hand, and WorkLive connects by itself once it is approved.",
+    eyebrow: "Access request received",
+    heading: `Thanks, ${escapeHtml(args.firstName)}.`,
+    paragraphs: [
+      `Your request for free access to the Sovereign AI Network is in. Each request is reviewed by hand. <strong style="color:${INK}; font-weight:600;">When it&rsquo;s approved, we&rsquo;ll connect WorkLive automatically</strong>: there is no key to copy and nothing else to fill in. Keep WorkLive installed and it picks up the connection the next time it checks.`,
+      "Free means no charge, ever. It doesn&rsquo;t mean unlimited: one shared node, fair daily limits, and sometimes a short wait.",
+    ],
+    recapLabel: "What you sent us",
+    rows: args.rows,
+    closingNote: "Questions, or sent this by mistake? Just reply to this email.",
+    footerReason:
+      "You&rsquo;re getting this because you requested Sovereign AI Network access from WorkLive at construction.live.",
+  });
+}
+
+/* Internal: only convex/network.ts schedules this. The owner hears about the
+   request here; approving it happens in the MakeOS admin, which got the same
+   request from convex/network.ts:forwardToMakeos. */
+export const sendNetworkRequestEmails = internalAction({
+  args: {
+    name: v.string(),
+    email: v.string(),
+    organisation: v.optional(v.string()),
+    use: v.optional(v.string()),
+  },
+  handler: async (_ctx, args) => {
+    const resendApiKey = process.env.RESEND_API_KEY;
+    if (!resendApiKey) {
+      console.warn("RESEND_API_KEY is missing; skipping network request emails.");
+      return { sent: false as const, reason: "missing_api_key" as const };
+    }
+
+    const resend = new Resend(resendApiKey);
+    /* Falls back to the contact address, the same way the data deletion mail
+       does, unless someone routes it elsewhere. */
+    const notifyTo =
+      process.env.NETWORK_NOTIFICATION_EMAIL ??
+      process.env.CONTACT_NOTIFICATION_EMAIL ??
+      "rahul@construction.live";
+    const CONTACT_EMAIL = process.env.CONTACT_EMAIL ?? "hello@ai.construction.live";
+
+    /* Mirrors the form in app/network/request/request-form.tsx. */
+    const rows: [string, string][] = [
+      ["Name", args.name],
+      ["Email", args.email],
+      ["Organisation", args.organisation || "not given"],
+      ["Will use it for", args.use || "not given"],
+      ["Requested", new Date().toISOString()],
+    ];
+    const approveNote = "Approve or deny it in the MakeOS admin (Requests tab).";
+
+    try {
+      await resend.emails.send({
+        from: `construction.live <${CONTACT_EMAIL}>`,
+        to: [notifyTo],
+        replyTo: args.email,
+        subject: `Sovereign AI Network request — ${args.organisation || args.name}`,
+        text: `${rows.map(([label, value]) => `${label}: ${value}`).join("\n")}\n\n${approveNote}`,
+        html: `<h2>New Sovereign AI Network request</h2><table cellpadding="6" style="border-collapse:collapse">${rows
+          .map(
+            ([label, value]) =>
+              `<tr><td style="border:1px solid #ddd"><strong>${escapeHtml(label)}</strong></td><td style="border:1px solid #ddd">${escapeHtml(value).replace(/\n/g, "<br>")}</td></tr>`,
+          )
+          .join("")}</table><p>${approveNote}</p>`,
+      });
+    } catch (error) {
+      console.error("Failed to send network request notification", { email: args.email, error });
+      return { sent: false as const, reason: "send_failed" as const };
+    }
+
+    /* Confirmation to the requester. Keep the promise identical to the
+       success screen on /network/request. */
+    const firstName = args.name.split(/\s+/)[0] || args.name;
+    const recap: [string, string][] = (
+      [
+        ["Email", args.email],
+        ["Organisation", args.organisation ?? ""],
+        ["Will use it for", args.use ?? ""],
+      ] as [string, string][]
+    ).filter(([, value]) => value.trim() !== "");
+
+    try {
+      await resend.emails.send({
+        from: `construction.live <${CONTACT_EMAIL}>`,
+        to: [args.email],
+        replyTo: notifyTo,
+        subject: "We got your Sovereign AI Network request",
+        text: `Hi ${firstName},\n\nYour request for free access to the Sovereign AI Network is in. Each request is reviewed by hand. When it's approved, we'll connect WorkLive automatically: there is no key to copy and nothing else to fill in. Keep WorkLive installed and it picks up the connection the next time it checks.\n\nFree means no charge, ever. It doesn't mean unlimited: one shared node, fair daily limits, and sometimes a short wait.\n\nWhat you sent us\n${recap
+          .map(([label, value]) => `${label}: ${value}`)
+          .join("\n")}\n\nQuestions, or sent this by mistake? Just reply to this email.\n\nconstruction.live`,
+        html: networkRequestReplyHtml({ firstName, rows: recap }),
+      });
+    } catch (error) {
+      console.error("Failed to send network request confirmation", { email: args.email, error });
+      return { sent: true as const, autoReply: false as const };
+    }
+
+    return { sent: true as const, autoReply: true as const };
+  },
+});
+
 /* ── Newsletter ─────────────────────────────────────────────────────────── */
 
 /* Two opt-out URLs for the same token, and they are not interchangeable.

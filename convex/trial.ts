@@ -57,6 +57,9 @@ async function requireAdmin(ctx: any) {
 
 /* ── Rate limiting ──────────────────────────────────────────────────────── */
 
+/* Exported for convex/network.ts, which counts in the same table under its own
+   "network-" key prefix so the two forms never share a budget. */
+
 /* A fixed window rather than a sliding one or a token bucket.
 
    A fixed window lets through up to 2x the limit across a window boundary —
@@ -70,7 +73,7 @@ async function requireAdmin(ctx: any) {
    Returns false when the caller is over the limit. The counter is incremented
    either way, so hammering a blocked key keeps it blocked rather than letting
    the count decay while someone retries. */
-async function consume(ctx: any, subject: string, limit: number, windowMs: number) {
+export async function consume(ctx: any, subject: string, limit: number, windowMs: number) {
   const now = Date.now();
   const windowId = Math.floor(now / windowMs);
   const key = `${subject}:${windowMs}:${windowId}`;
@@ -100,7 +103,7 @@ async function consume(ctx: any, subject: string, limit: number, windowMs: numbe
    one. A cron would be tidier; this costs nothing and means the table can't
    grow without bound if one is never set up. The cap keeps a burst of traffic
    from turning every signup into a long scan. */
-async function sweepExpired(ctx: any) {
+export async function sweepExpired(ctx: any) {
   const stale = await ctx.db
     .query("trialRateLimits")
     .withIndex("by_expiresAt", (q: any) => q.lt("expiresAt", Date.now()))

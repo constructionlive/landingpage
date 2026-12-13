@@ -297,4 +297,52 @@ export default defineSchema({
   })
     .index("by_normalizedEmail", ["normalizedEmail"])
     .index("by_createdAt", ["createdAt"]),
+
+  /* The Sovereign AI Network access form at /network/request, opened from
+     inside WorkLive. This site only takes the request down, mails both sides
+     and hands it on: approval, the API key and everything after it live in
+     MakeOS, which WorkLive polls by itself.
+
+     `claimHash` is the SHA-256 WorkLive made of a secret it keeps in the
+     keychain. The secret never leaves the app; this site sees only the hash,
+     so a leaked row can't be used to collect anybody's key.
+
+     The forward* fields record the server-to-server hand-off to MakeOS (see
+     convex/network.ts). A row stuck at "failed" is a request MakeOS never
+     saw, so it shows up nowhere the owner approves things.
+
+     Adding a field means touching this table, convex/network.ts, the validator
+     in app/api/network/request/route.ts, the form in app/network/request/ and
+     BOTH emails in convex/emails.ts. */
+  networkRequests: defineTable({
+    name: v.string(),
+    email: v.string(),
+    normalizedEmail: v.string(),
+    organisation: v.optional(v.string()),
+    use: v.optional(v.string()),
+    /* Which wording of the consent line they ticked. Bump it in
+       app/network/request/content.ts when the text changes. */
+    consentVersion: v.string(),
+    claimHash: v.string(),
+    /* Salted hash of the submitting IP, never the address. See hashIp() in
+       lib/trialToken.ts. The raw IP goes to MakeOS in the forward and is not
+       kept here. */
+    ipHash: v.optional(v.string()),
+    forwardStatus: v.union(
+      v.literal("pending"),
+      v.literal("forwarded"),
+      v.literal("failed"),
+    ),
+    forwardAttempts: v.number(),
+    forwardedAt: v.optional(v.number()),
+    forwardError: v.optional(v.string()),
+    /* The id MakeOS answered with ("ar_..."), for finding it in the admin. */
+    makeosRequestId: v.optional(v.string()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_normalizedEmail", ["normalizedEmail"])
+    .index("by_claimHash", ["claimHash"])
+    .index("by_forwardStatus", ["forwardStatus"])
+    .index("by_createdAt", ["createdAt"]),
 });
