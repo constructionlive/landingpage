@@ -13,6 +13,8 @@ import {
 	companyLinks,
 	pricingHref,
 	privateCloud,
+	aiEngineering,
+	openHref,
 	contactHref,
 	demoHref,
 	tryHref,
@@ -110,6 +112,16 @@ export default function SiteNav() {
 							onMouseEnter={() => setOpenMenu(null)}
 						>
 							Pricing
+						</a>
+						{/* The free desktop apps (WorkLive, Takeoff Beam) on /open. In the
+						    top bar because it is the one door that needs no call, no
+						    account and no card. */}
+						<a
+							href={openHref}
+							className="px-3.5 py-2 text-sm text-do-text-secondary hover:text-do-text transition-colors rounded-lg hover:bg-do-bg-light"
+							onMouseEnter={() => setOpenMenu(null)}
+						>
+							Free apps
 						</a>
 						{/* Only Solutions needs the full-width mega menu; these two have a
 						    handful of links each, so they hang off their own trigger and
@@ -238,23 +250,33 @@ export default function SiteNav() {
 								</div>
 
 								{/* Deployment reads under the four pillars rather than beside
-								    them: it is the same product, run somewhere else. */}
-								<a
-									href={privateCloud.href}
-									className="group mt-7 pt-5 border-t border-do-border flex items-center gap-3"
-									onClick={() => setOpenMenu(null)}
-								>
-									<span className="h-8 w-8 rounded-lg bg-do-orange/[0.08] border border-do-orange/15 flex items-center justify-center shrink-0">
-										<privateCloud.icon className="h-4 w-4 text-do-orange" />
-									</span>
-									<span className="text-sm font-medium text-do-text group-hover:text-do-orange transition-colors">
-										{privateCloud.label}
-									</span>
-									<span className="text-[13px] text-do-text-secondary">
-										{privateCloud.blurb}
-									</span>
-									<ArrowRight className="h-3.5 w-3.5 text-do-orange group-hover:translate-x-0.5 transition-transform" />
-								</a>
+								    them: it is the same product, run somewhere else. AI
+								    Engineering sits beside it because it is not a pillar
+								    either: it is the offer for software companies, not
+								    contractors. */}
+								<div className="mt-7 pt-5 border-t border-do-border grid grid-cols-2 gap-8">
+									{[privateCloud, aiEngineering].map((link) => (
+										<a
+											key={link.href}
+											href={link.href}
+											className="group flex items-center gap-3"
+											onClick={() => setOpenMenu(null)}
+										>
+											<span className="h-8 w-8 rounded-lg bg-do-orange/[0.08] border border-do-orange/15 flex items-center justify-center shrink-0">
+												<link.icon className="h-4 w-4 text-do-orange" />
+											</span>
+											<span className="min-w-0">
+												<span className="block text-sm font-medium text-do-text group-hover:text-do-orange transition-colors">
+													{link.label}
+												</span>
+												<span className="block text-[13px] text-do-text-secondary">
+													{link.blurb}
+												</span>
+											</span>
+											<ArrowRight className="h-3.5 w-3.5 shrink-0 text-do-orange group-hover:translate-x-0.5 transition-transform" />
+										</a>
+									))}
+								</div>
 							</div>
 						</motion.div>
 					)}
@@ -306,14 +328,19 @@ export default function SiteNav() {
 									</div>
 								))}
 
-								<a
-									href={privateCloud.href}
-									className="flex items-center gap-2.5 mt-1 pt-4 border-t border-do-border text-sm text-do-text"
-									onClick={() => setMobileOpen(false)}
-								>
-									<privateCloud.icon className="h-4 w-4 text-do-orange shrink-0" />
-									<span className="font-medium">{privateCloud.label}</span>
-								</a>
+								<div className="mt-1 pt-4 border-t border-do-border flex flex-col gap-3">
+									{[privateCloud, aiEngineering].map((link) => (
+										<a
+											key={link.href}
+											href={link.href}
+											className="flex items-center gap-2.5 text-sm text-do-text"
+											onClick={() => setMobileOpen(false)}
+										>
+											<link.icon className="h-4 w-4 text-do-orange shrink-0" />
+											<span className="font-medium">{link.label}</span>
+										</a>
+									))}
+								</div>
 							</div>
 						</MobileSection>
 
@@ -323,6 +350,14 @@ export default function SiteNav() {
 							onClick={() => setMobileOpen(false)}
 						>
 							Pricing
+						</a>
+
+						<a
+							href={openHref}
+							className="block py-3.5 text-lg text-do-text border-b border-do-border"
+							onClick={() => setMobileOpen(false)}
+						>
+							Free apps
 						</a>
 
 						<MobileSection

@@ -20,6 +20,9 @@ const staticRoutes: MetadataRoute.Sitemap = [
 	/* The Open Construction project: the free desktop apps and their downloads,
 	   including Takeoff Beam for Windows and Mac and WorkLive for Mac. */
 	{ url: absoluteUrl("/open"), changeFrequency: "weekly", priority: 0.9 },
+	/* AI engineering for construction tech companies (the homepage from
+	   2026-10-14 to 2026-12-14). */
+	{ url: absoluteUrl("/engineering"), changeFrequency: "monthly", priority: 0.8 },
 	/* Halo, the agents-as-a-racing-team side project. */
 	{ url: absoluteUrl("/halo"), changeFrequency: "monthly", priority: 0.6 },
 	{ url: absoluteUrl("/pricing"), changeFrequency: "monthly", priority: 0.9 },

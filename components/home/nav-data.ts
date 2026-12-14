@@ -17,6 +17,7 @@ import {
 	Waypoints,
 	Server,
 	Download,
+	Cpu,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -209,6 +210,21 @@ export const openProject: NavItem & { blurb: string } = {
 	href: openHref,
 	icon: Download,
 	blurb: "Free Windows and Mac apps for takeoff, contracts, schedules and documents. 100% local.",
+};
+
+/* The AI engineering offer for construction tech companies: the software
+   businesses putting AI into products contractors use. It was the homepage
+   from 2026-10-14 to 2026-12-14; the homepage went back to the contractor
+   product and this moved to its own page. A different buyer from everything
+   above, so it hangs under the Solutions menu beside Private Cloud rather
+   than among the four pillars. */
+export const engineeringHref = "/engineering";
+export const aiEngineering: NavItem & { blurb: string } = {
+	label: "AI Engineering",
+	slug: "engineering",
+	href: engineeringHref,
+	icon: Cpu,
+	blurb: "For construction tech companies putting AI into their own product.",
 };
 
 /* Long-form articles. */

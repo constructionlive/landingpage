@@ -1,8 +1,10 @@
 "use client";
 
-/* The homepage: construction.live as an AI engineering team for construction
+/* /engineering: construction.live as an AI engineering team for construction
    tech companies, the software businesses putting AI into products that
-   contractors use.
+   contractors use. This was the homepage from 2026-10-14 to 2026-12-14; it
+   moved here unchanged when the homepage went back to the contractor product
+   (app/engineering/engineering-content.tsx renders it).
 
    A plain, readable page on purpose. The scroll-driven deck (DeckHome) told a
    story to contractors; this page has to let a technical buyer scan what we

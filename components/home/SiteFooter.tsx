@@ -11,6 +11,7 @@ import {
 	pricingHref,
 	privateCloud,
 	openProject,
+	aiEngineering,
 	newsletterHref,
 	demoHref,
 } from "./nav-data";
@@ -82,7 +83,7 @@ export default function SiteFooter() {
 						{/* Same placement as the mega menu: deployment sits under the four
 						    pillars, not as a fifth one. */}
 						<div className="mt-8 pt-5 border-t border-do-border space-y-3">
-							{[privateCloud, openProject].map((link) => (
+							{[privateCloud, openProject, aiEngineering].map((link) => (
 								<a
 									key={link.href}
 									href={link.href}
